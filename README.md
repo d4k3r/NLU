@@ -12,8 +12,8 @@ This repository contains two solutions from different approach categories:
 
 ```
 NLU/
-├── RWKV7_NLI_RTX5090.ipynb    # Category B: RWKV-7 (training + evaluation + demo)
-├── transformer.ipnyb.ipynb     # Category C: DeBERTa ensemble (training + demo)
+├── RWKV7_NLI_RTX5090.ipynb     # Category B: RWKV-7 (training + evaluation + demo)
+├── transformer_ensemble.ipynb  # Category C: DeBERTa ensemble (training + demo)
 ├── Data/
 │   ├── train.csv               # Training data (24K+ pairs)
 │   ├── dev.csv                 # Development data (6K+ pairs)
@@ -60,7 +60,7 @@ pip install flash-linear-attention
 
 ---
 
-## Category B: RWKV-7 (RWKV7_NLI_RTX5090.ipynb)
+## Category B: RWKV-7 ([RWKV7_NLI_RTX5090.ipynb](RWKV7_NLI_RTX5090.ipynb))
 
 ### Overview
 RWKV-7 "Goose" (7.2B parameters) is a recurrent architecture with linear time complexity and constant memory usage. Fine-tuned with LoRA and BF16 mixed precision.
@@ -78,6 +78,9 @@ RWKV-7 "Goose" (7.2B parameters) is a recurrent architecture with linear time co
 3. Run only Section 13 - no other cells required
 
 ### Results (Dev Set)
+
+The table reports results for **RWKV-7 7.2B**. The notebook's saved outputs come from a **2.9B** run with a best dev F1 of **0.9303**.
+
 | Metric | Score |
 |--------|-------|
 | F1 Score | 0.9419 |
@@ -86,7 +89,7 @@ RWKV-7 "Goose" (7.2B parameters) is a recurrent architecture with linear time co
 
 ---
 
-## Category C: DeBERTa Ensemble (transformer.ipynb)
+## Category C: DeBERTa Ensemble ([transformer_ensemble.ipynb](transformer_ensemble.ipynb))
 
 ### Overview
 Blending ensemble model utilizing four encoder-only transformers and an XGBoost meta-learner
@@ -100,7 +103,7 @@ Blending ensemble model utilizing four encoder-only transformers and an XGBoost 
 **Key Techniques:**
 - Blending Ensemble Architecture (NLIBlendingEnsemble): Orchestrates feature extraction and the training pipeline across four base transformers (DeBERTa-v3, Electra, DeBERTa-v2-XXL, RoBERTa).
 
-- XGBoost Meta-Learner: Utilizes a gradient-boosted tree framework to optimize weighting of base model predictions.
+- The XGBoost meta-learner combines the four models' predicted probabilities. See [feature importance by base model](xgboost_feature_importance.png).
 
 - Low-Rank Adaptation (LoRA): Parameter-Efficient Fine-Tuning (PEFT) applied to the 1.5-billion parameter DeBERTa-v2-xxlarge model to allow fine tuning with our hardware constraints.
 
@@ -126,20 +129,24 @@ Blending ensemble model utilizing four encoder-only transformers and an XGBoost 
 2. Call `ensemble.predict(test_csv_path='path/to/test.csv', output_filename='predictions.csv')`
 
 ### Results (Dev Set)
-| Metric | Score  |
-|--------|--------|
-| F1 Score | 0.9621 |
+
+| Model | F1 |
+|-------|----|
+| DeBERTa-v3-large ([best single model](poster.pdf)) | 0.9480 |
+| XGBoost ensemble (in-sample) | 0.9621 |
+
+**The ensemble F1 of 0.9621 is inflated** because we trained and evaluated the XGBoost meta-learner on the same dev set. The gap does not establish an improvement on unseen data.
 
 ---
 
 ## Trained Models
 
-Models exceed 10MB and are stored on OneDrive:
+Download the trained models from Google Drive.
 
 | Model | Category | Link |
 |-------|----------|------|
-| RWKV-7 NLI | B (Non-Transformer) | [Download](https://drive.google.com/file/d/1Wpu_4Xfw6UwQj02oZfzR_b-G4tNQQ8rz/view?usp=sharing) |
-| DeBERTa Ensemble | C (Transformer) | [Download](https://drive.google.com/file/d/1rvpgO1mVpcp-9HiECRXjeFFXPgjGG1sf/view?usp=sharing) |
+| RWKV-7 NLI | B (Non-Transformer) | [run7.zip](https://drive.google.com/file/d/1Wpu_4Xfw6UwQj02oZfzR_b-G4tNQQ8rz/view?usp=sharing) |
+| DeBERTa Ensemble | C (Transformer) | [saved_models_final.zip](https://drive.google.com/file/d/1rvpgO1mVpcp-9HiECRXjeFFXPgjGG1sf/view?usp=sharing) |
 
 ---
 
